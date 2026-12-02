@@ -9,7 +9,8 @@ export class FileSheets implements SheetsClient {
   serviceAccountEmail = "";
   constructor(private tabs: FileTab[], private name = "Uploaded file") {}
   async spreadsheet() { return { title: this.name, tabs: this.tabs.map((t, i) => ({ title: t.title, gid: String(i), hidden: false })) }; }
-  async values(_id: string, tab: string) { return (this.tabs.find((t) => t.title === tab)?.values ?? []).map((r) => [...r]); }
+  /** Every cell comes back as text: an empty cell in the file may be missing or null, and the readers expect strings. */
+  async values(_id: string, tab: string) { return Array.from(this.tabs.find((t) => t.title === tab)?.values ?? [], (r) => Array.from(r ?? [], (c) => (c === null || c === undefined ? "" : String(c)))); }
 }
 
 /** The file's contents wait here (private to the service user) between the upload and the person pressing Import. They are deleted once imported. */

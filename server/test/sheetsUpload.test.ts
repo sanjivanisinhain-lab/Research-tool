@@ -34,6 +34,14 @@ const post = (p: string, b: unknown) => fetch(base + p, { method: "POST", header
 const info = async () => (await (await fetch(base + "/api/admin/sheets")).json()) as { configured: boolean; links: any[] };
 
 describe("a participant sheet uploaded as an Excel file", () => {
+  it("copes with other tabs that have empty cells in their header (summary tabs, notes)", async () => {
+    const extra = { title: "Summary", rows: [["Study", undefined as unknown as string, "Total"], ["Gen Z", "", "9"], [undefined as unknown as string, undefined as unknown as string, "x"]] };
+    await put(await xlsx(grid(), "Participant hub", extra));
+    const id = (await info()).links[0].id;
+    const imp = await (await post(`/api/admin/sheets/${id}/sync`, { import: true })).json();
+    expect(imp).toMatchObject({ ok: true, added: 2 });
+  });
+
   it("is held for review first, and nothing is stored from it until Import", async () => {
     const r = await put(await xlsx(grid()));
     expect(r.status).toBe(200);
