@@ -1,5 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { openDb } from "../db";
 import { needsPlainNames, plainNames, synthesise } from "../ai/personas";
 import { startWorker } from "../jobs";
@@ -44,13 +47,13 @@ describe("synthesis", () => {
 describe("plain names", () => {
   const rename = (db: ReturnType<typeof seed>) => {
     const seg = db.prepare("SELECT id FROM segments").get() as { id: string }; const per = db.prepare("SELECT id FROM personas").get() as { id: string };
-    return new MockProvider((req: any) => ({ items: req.prompt.includes("Typical people") ? [{ id: per.id, name: "People who want to see it before paying" }, { id: "PER-invented", name: "x" }] : [{ id: seg.id, name: "Pay cash on delivery" }, { id: seg.id, name: "dup" }] }));
+    return new MockProvider((req: any) => ({ items: req.prompt.includes("Typical people") ? [{ id: per.id, name: "Trust Seekers" }, { id: "PER-invented", name: "x" }] : [{ id: seg.id, name: "COD Payers" }, { id: seg.id, name: "dup" }] }));
   };
   it("asks for plain names when it builds groups, and builds them already plain", async () => {
     const systems: string[] = []; const db = seed();
     await synthesise(db, new MockProvider((req: any) => { systems.push(req.system); return responder(req); }));
-    expect(systems.find((x) => x.includes("define user SEGMENTS"))).toMatch(/non-researcher/);
-    expect(systems.find((x) => x.includes("evidence-backed traits"))).not.toMatch(/non-researcher/); // only names are changed
+    expect(systems.find((x) => x.includes("define user SEGMENTS"))).toMatch(/2 or 3 words/);
+    expect(systems.find((x) => x.includes("evidence-backed traits"))).not.toMatch(/2 or 3 words/); // only names are changed
     expect(needsPlainNames(db)).toBe(false);
   });
   it("renames older groups, name only: descriptions, members, evidence and chats are untouched", async () => {
@@ -62,9 +65,9 @@ describe("plain names", () => {
     db.prepare("INSERT INTO persona_messages(id,user_id,persona_id,persona_name,sender,text,created_at) VALUES ('m1','u',?,?,'user','hi','x')").run(per.id, per.name);
     expect(needsPlainNames(db)).toBe(true);
     expect(await plainNames(db, rename(db))).toEqual({ renamed: 2 });
-    expect(db.prepare("SELECT name, characteristic FROM segments").get()).toEqual({ name: "Pay cash on delivery", characteristic: seg.characteristic });
-    expect(db.prepare("SELECT name, description FROM personas").get()).toEqual({ name: "People who want to see it before paying", description: per.description });
-    expect(db.prepare("SELECT persona_name FROM persona_messages").get()).toEqual({ persona_name: "People who want to see it before paying" });
+    expect(db.prepare("SELECT name, characteristic FROM segments").get()).toEqual({ name: "COD Payers", characteristic: seg.characteristic });
+    expect(db.prepare("SELECT name, description FROM personas").get()).toEqual({ name: "Trust Seekers", description: per.description });
+    expect(db.prepare("SELECT persona_name FROM persona_messages").get()).toEqual({ persona_name: "Trust Seekers" });
     expect(db.prepare("SELECT COUNT(*) n FROM persona_participants").get()).toEqual({ n: 3 });
     expect(db.prepare("SELECT COUNT(*) n FROM persona_trait_evidence").get()).toEqual({ n: 2 });
     expect(needsPlainNames(db)).toBe(false);
@@ -78,7 +81,24 @@ describe("plain names", () => {
     try {
       for (let i = 0; i < 100 && needsPlainNames(db); i++) await new Promise((r) => setTimeout(r, 20));
       expect(needsPlainNames(db)).toBe(false);
-      expect(db.prepare("SELECT name FROM personas").get()).toEqual({ name: "People who want to see it before paying" });
+      expect(db.prepare("SELECT name FROM personas").get()).toEqual({ name: "Trust Seekers" });
     } finally { stop(); }
+  });
+});
+
+describe("short names", () => {
+  it("long names made before short labels existed are renamed once; short ones are left alone", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rh-sn-")); const f = path.join(dir, "a.sqlite");
+    try {
+      let db = openDb(f);
+      db.exec("INSERT INTO synthesis_runs(created_at,model,includes_unreviewed,evidence_count,participant_count) VALUES ('x','m',0,0,0)");
+      db.exec("INSERT INTO segments(id,run_id,name,characteristic,plain_name) VALUES ('S1',1,'Pay cash on delivery because they do not trust paying first','c',1),('S2',1,'Price Comparers','c',1)");
+      db.exec("DELETE FROM audit_log WHERE action='audiences.short_names_reset'"); db.close();
+      db = openDb(f);
+      expect(db.prepare("SELECT id, plain_name FROM segments ORDER BY id").all()).toEqual([{ id: "S1", plain_name: 0 }, { id: "S2", plain_name: 1 }]);
+      db.exec("UPDATE segments SET plain_name=1"); db.close();
+      db = openDb(f); // a second start must not mark them again
+      expect(db.prepare("SELECT COUNT(*) n FROM segments WHERE plain_name=0").get()).toEqual({ n: 0 }); db.close();
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   });
 });

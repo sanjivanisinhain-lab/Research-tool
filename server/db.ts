@@ -68,7 +68,16 @@ export function openDb(file = process.env["DB_PATH"] ?? `${process.env["DATA_DIR
   db.exec(SCHEMA_V12);
   migrateV13(db);
   db.exec(SCHEMA_V14);
+  shortNamesOnce(db);
   return db;
+}
+
+/** Once: group names longer than three words (written before names became short labels) are marked so the background job gives them short names. */
+function shortNamesOnce(db: Db) {
+  if (db.prepare("SELECT 1 FROM audit_log WHERE action='audiences.short_names_reset'").get()) return;
+  const words = "(length(trim(name)) - length(replace(trim(name), ' ', '')) + 1) > 3";
+  const n = (db.prepare(`UPDATE segments SET plain_name=0 WHERE ${words}`).run().changes as number) + (db.prepare(`UPDATE personas SET plain_name=0 WHERE ${words}`).run().changes as number);
+  audit(db, "audiences.short_names_reset", { marked: n });
 }
 
 export function audit(db: Db, action: string, detail: unknown) {

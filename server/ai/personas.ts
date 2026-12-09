@@ -11,7 +11,7 @@ const TRAIT_TYPES = ["behaviour", "need", "pain_point", "motivation", "trust_bar
 const hid = (s: string) => crypto.createHash("sha256").update(s).digest("hex").slice(0, 8);
 
 /** Names are the first thing people see. They are read by product, design and marketing staff, not researchers. */
-const PLAIN_NAME = `Name each group in plain, everyday words that say who the people are or what they do, so a non-researcher understands it at a glance, for example "Pay cash on delivery because they don't trust paying first" or "First-time buyers who check everything twice". 2 to 6 words. Avoid jargon such as cohort, archetype, mindset, journey, friction, value-driven, persona, segment, leverage.`;
+const PLAIN_NAME = `Name each group with a short label of 2 or 3 words that says who the people are, the way a product team would say it, for example "Price Comparers", "Trend Followers", "Trust Seekers", "Order-Issue Shoppers", "Loyal Shoppers", "Fit-Conscious Shoppers" or "App Explorers". A label, not a sentence: no "who", "that" or "because" clauses, never more than 3 words (a hyphenated word counts as one). Put the detail in the description, not the name. Avoid jargon such as cohort, archetype, mindset, journey, friction, value-driven, persona, segment, leverage.`;
 
 const SYS_TRAITS = `You write evidence-backed traits for ONE persona. Use ONLY the numbered evidence given.
 - Each trait: type (behaviour, need, pain_point, motivation, trust_barrier, job_to_be_done, trigger, gap), one plain sentence, and evidence_ids drawn ONLY from the list given (at least 2 ids from different participants where possible).
