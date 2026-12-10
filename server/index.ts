@@ -25,7 +25,7 @@ const stopSheets = sheetsClient ? startSheetSync(db, sheetsClient, { minutes: cf
 const app = createApp(db, {
   ai, includeUnreviewed: cfg.includeUnreviewed, termsPath: cfg.termsPath, mediaDir: cfg.mediaDir, assetsDir: cfg.assetsDir, figmaToken: cfg.figmaToken, pendingDir: path.join(cfg.dataDir, "pending-sheets"), ...(sheetsClient ? { googleSheets: sheetsClient } : {}),
   ...(cfg.staticDir ? { staticDir: cfg.staticDir } : {}), limits: { aiPerHour: cfg.rateAiPerHour, notesPerHour: cfg.rateNotesPerHour },
-  auth: { allowedEmailDomains: cfg.allowedEmailDomains, ...(cfg.setupCode ? { setupCode: cfg.setupCode } : {}), cookieSecure: cfg.cookieSecure },
+  auth: { sessionDays: cfg.sessionDays, allowedEmailDomains: cfg.allowedEmailDomains, ...(cfg.setupCode ? { setupCode: cfg.setupCode } : {}), cookieSecure: cfg.cookieSecure },
 });
 if (cfg.trustProxy) app.set("trust proxy", 1); // behind a reverse proxy: use the real client address for throttling
 const server = app.listen(cfg.port, cfg.host, () => console.log(`Research Hub on http://${cfg.host}:${cfg.port} (${cfg.production ? "production" : "development"}), data in ${cfg.dataDir}`));

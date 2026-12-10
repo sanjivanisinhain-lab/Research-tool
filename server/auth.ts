@@ -53,7 +53,7 @@ const toUser = (r: { id: string; email: string; name: string | null; role: "admi
   ({ id: r.id, email: r.email, name: r.name, role: r.role, mustChangePassword: !!r.must_change_password });
 
 export function setupAuth(app: Express, db: Db, o: AuthOpts) {
-  const days = o.sessionDays ?? 14;
+  const days = o.sessionDays ?? 60;
   const failures = new Map<string, { n: number; until: number }>(); // login throttling, per ip+email
   const keyOf = (req: Request, email: string) => `${req.ip}|${email.toLowerCase()}`;
   const signupsPerIp = slidingWindow(3_600_000, 10);   // account flooding
