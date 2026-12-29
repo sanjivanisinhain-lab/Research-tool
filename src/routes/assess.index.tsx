@@ -62,7 +62,7 @@ function AssessPage() {
     onSuccess: (r) => navigate({ to: "/assess/$id", params: { id: r.id } }),
   });
   const Step = ({ n, title, children }: { n: number; title: string; children: React.ReactNode }) => (
-    <section className="rounded-2xl border bg-card p-6"><p className="eyebrow">Step {n}</p><h2 className="mt-1 text-xl font-semibold">{title}</h2><div className="mt-4">{children}</div></section>
+    <section className={cn("tint-top rounded-2xl border bg-card p-6 shadow-sm", `tint-${n - 1}`)}><p className="eyebrow tint-soft inline-block rounded-full px-3 py-1">Step {n}</p><h2 className="mt-1 text-xl font-semibold">{title}</h2><div className="mt-4">{children}</div></section>
   );
   return (
     <div>
@@ -115,7 +115,7 @@ function AssessPage() {
           </div>
         </div>
         <div className="lg:sticky lg:top-6 lg:self-start">
-          <div className="rounded-3xl bg-secondary p-8">{IS_MOCK ? (kind === "local" ? <ProductCard /> : <p className="py-20 text-center text-sm text-muted-foreground">Figma preview isn't available. Your link is kept with the assessment.</p>) : files.length ? <div className={cn("grid gap-3", files.length > 1 && "grid-cols-2")}>{files.map((f, i) => <img key={`${f.name}-${i}`} src={previews[i]} alt={`Screen ${i + 1}`} className="w-full rounded-xl border bg-card" />)}</div> : <p className="py-20 text-center text-sm text-muted-foreground">{url.trim() ? "Your Figma frame is fetched when you begin the assessment." : "Add images or a Figma link to see them here."}</p>}</div>
+          <div className="hero rounded-3xl border p-8">{IS_MOCK ? (kind === "local" ? <ProductCard /> : <p className="py-20 text-center text-sm text-muted-foreground">Figma preview isn't available. Your link is kept with the assessment.</p>) : files.length ? <div className={cn("grid gap-3", files.length > 1 && "grid-cols-2")}>{files.map((f, i) => <img key={`${f.name}-${i}`} src={previews[i]} alt={`Screen ${i + 1}`} className="w-full rounded-xl border bg-card" />)}</div> : <p className="py-20 text-center text-sm text-muted-foreground">{url.trim() ? "Your Figma frame is fetched when you begin the assessment." : "Add images or a Figma link to see them here."}</p>}</div>
         </div>
       </div>
       <AudiencePickerDialog open={picker} onOpenChange={setPicker} value={audience} mode="combine" onApply={(v) => setAudience(v)} />

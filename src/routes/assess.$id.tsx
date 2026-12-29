@@ -61,16 +61,16 @@ function AssessmentPage() {
       <div className="mt-8"><MetricsCard direction={a.direction} confidence={a.confidence} /></div>
       <Section eyebrow="Element by element" title="Where the prototype may help or hurt">
         <div className={cn("grid gap-8", a.prototype.kind !== "local_sample" ? "lg:grid-cols-[minmax(0,420px)_1fr]" : "lg:grid-cols-[320px_1fr]")}>
-          <div className="rounded-3xl bg-secondary p-6 lg:sticky lg:top-6 lg:self-start">{a.prototype.kind !== "local_sample" ? (<>
+          <div className="hero rounded-3xl border p-6 lg:sticky lg:top-6 lg:self-start">{a.prototype.kind !== "local_sample" ? (<>
             {(a.screens?.length ?? 0) > 1 && <div role="tablist" aria-label="Screens" className="mb-4 flex flex-wrap gap-2">{a.screens!.map((sc, i) => <button key={i} role="tab" aria-selected={screen === i} onClick={() => setScreen(i)} className={cn("max-w-40 truncate rounded-full px-3 py-1 text-xs font-medium", screen === i ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground")}><span className="tabular-nums">{i + 1}</span> · {sc.name}</button>)}</div>}
             <UploadedDesign id={a.id} screen={screen} annotations={a.annotations} activeId={active} onSelect={(id) => { const n = a.annotations.find((x) => x.id === id); if (n) select(n); }} />
           </>) : <ProductCard annotations={a.annotations} activeId={active} onSelect={setActive} />}</div>
           <ol className="space-y-3">
             {a.annotations.map((n, i) => (
               <li key={n.id}>
-                <div onMouseEnter={() => setActive(n.id)} onClick={() => select(n)} className={cn("rounded-2xl border bg-card p-5 transition", active === n.id && "border-foreground/40 shadow-sm")}>
+                <div onMouseEnter={() => setActive(n.id)} onClick={() => select(n)} className={cn("tint-top rounded-2xl border bg-card p-5 transition", `tint-${i % 5}`, active === n.id && "border-foreground/40 shadow-md")}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-semibold"><span className="mr-2 tabular-nums text-muted-foreground">{i + 1}</span>{n.title}{(a.screens?.length ?? 0) > 1 && <span className="ml-2 text-xs font-normal text-muted-foreground">Screen {(n.screen ?? 0) + 1}</span>}</p>
+                    <p className="font-semibold"><span className="tint-soft mr-2 inline-grid size-7 place-items-center rounded-full text-sm tabular-nums">{i + 1}</span>{n.title}{(a.screens?.length ?? 0) > 1 && <span className="ml-2 text-xs font-normal text-muted-foreground">Screen {(n.screen ?? 0) + 1}</span>}</p>
                     <div className="flex items-center gap-2"><span className="rounded-md border px-1.5 py-px text-[10px] font-semibold uppercase tracking-wider text-persona">Prediction</span><SignalPill signal={n.signal} /></div>
                   </div>
                   <p className="mt-1 text-muted-foreground">{n.summary}</p>

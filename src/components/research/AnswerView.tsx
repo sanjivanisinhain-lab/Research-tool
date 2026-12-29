@@ -97,8 +97,8 @@ function SaidDid({ answer, map }: { answer: Answer; map: Map<string, EvidenceIte
   const did = new Set(items.filter((i) => i.kind === "did").map((i) => i.participantId)).size;
   return (
     <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border text-sm">
-      <div className="bg-card p-4"><p className="eyebrow">What people said</p><p className="mt-1"><span className="font-display text-2xl font-semibold tabular-nums">{said}</span> participants in cited evidence</p></div>
-      <div className="bg-card p-4"><p className="eyebrow">What people did</p><p className="mt-1"><span className="font-display text-2xl font-semibold tabular-nums">{did}</span> participants observed</p></div>
+      <div className="tint-1 tint-soft p-4"><p className="eyebrow">What people said</p><p className="mt-1"><span className="font-display text-2xl font-semibold tabular-nums">{said}</span> participants in cited evidence</p></div>
+      <div className="tint-4 tint-soft p-4"><p className="eyebrow">What people did</p><p className="mt-1"><span className="font-display text-2xl font-semibold tabular-nums">{did}</span> participants observed</p></div>
     </div>
   );
 }
@@ -116,7 +116,7 @@ function StudyPlanBody({ answer, map }: { answer: Answer; map: Map<string, Evide
         </div>
         <div className="grid gap-px bg-border sm:grid-cols-2">
           {([["Objective", p.objective], ["Audience", p.audience], ["Task", p.task], ["Watch for", p.watchFor]] as const).map(([k, v]) => (
-            <div key={k} className="bg-card p-5"><p className="eyebrow">{k}</p><p className="mt-2 leading-snug">{v}</p></div>
+            <div key={k} className="bg-card p-5"><p className="eyebrow text-brand">{k}</p><p className="mt-2 leading-snug">{v}</p></div>
           ))}
         </div>
       </div>
@@ -136,7 +136,7 @@ function StudyPlanBody({ answer, map }: { answer: Answer; map: Map<string, Evide
       <Section eyebrow="Questions to ask">
         <ol className="space-y-2">
           {p.questions.map((q, i) => (
-            <li key={q} className="flex gap-4 rounded-xl border bg-card p-4"><span className="font-display font-semibold tabular-nums text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>{q}</li>
+            <li key={q} className="flex items-center gap-4 rounded-xl border bg-card p-4"><span className={cn("tint-soft grid size-9 shrink-0 place-items-center rounded-full font-display text-sm font-semibold tabular-nums", `tint-${i % 5}`)}>{String(i + 1).padStart(2, "0")}</span>{q}</li>
           ))}
         </ol>
       </Section>
@@ -244,7 +244,7 @@ function ComparisonBody({ answer }: { answer: Answer }) {
         {c.columns.map((col) => {
           const withhold = shouldWithhold(col.confidence.score);
           return (
-            <div key={col.audience.id} className="rounded-2xl border bg-card p-5">
+            <div key={col.audience.id} className={cn("tint-top rounded-2xl border bg-card p-5 shadow-sm", col.audience.kind === "segment" ? "tint-0" : "tint-1")}>
               <span className={cn("inline-flex rounded-full px-3 py-1 text-sm font-medium", col.audience.kind === "segment" ? "bg-segment-soft text-segment" : "bg-persona-soft text-persona")}>{col.audience.name}</span>
               <div className="mt-5 border-b pb-5">
                 {!withhold && col.direction ? <EvidenceDirectionBar direction={col.direction} /> : <div><p className="eyebrow">Evidence direction</p><p className="mt-2 font-display text-xl font-semibold">Prediction withheld</p></div>}

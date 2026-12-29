@@ -12,7 +12,7 @@ export function Section({ eyebrow, title, right, children }: { eyebrow: string; 
   return (
     <section className="mt-14">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-2 border-b pb-4">
-        <div>
+        <div className="border-l-4 border-brand pl-3">
           <Eyebrow className="text-brand">{eyebrow}</Eyebrow>
           {title && <h2 className="mt-2 text-2xl font-semibold md:text-[1.75rem]">{title}</h2>}
         </div>
@@ -34,7 +34,7 @@ const VARIANT_BADGE: Record<Answer["variant"], string> = {
 export function AnswerHero({ answer }: { answer: Answer }) {
   const forWho = answer.audience.map((a) => a.name).join(" + ");
   return (
-    <div>
+    <div className="hero rounded-3xl border p-6 md:p-8">
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <span className={cn("rounded-full px-3 py-1 text-xs font-semibold", answer.variant === "insufficient" ? "bg-unknown-soft text-unknown" : answer.variant === "study_plan" ? "bg-persona-soft text-persona" : "bg-brand text-brand-foreground")}>
           {VARIANT_BADGE[answer.variant]}
@@ -50,7 +50,7 @@ export function AnswerHero({ answer }: { answer: Answer }) {
 export function SignalPattern({ pattern, evidence }: { pattern: Pattern; evidence: Map<string, EvidenceItem> }) {
   const drawer = useEvidenceDrawer();
   return (
-    <div className="grid grid-cols-[auto_1fr] gap-x-4 border-b py-6 last:border-0">
+    <div className="mb-3 grid grid-cols-[auto_1fr] gap-x-4 rounded-2xl border bg-card p-5 shadow-sm">
       <span className={cn("mt-2.5 size-2.5 rounded-full", signalDot(pattern.signal))} aria-hidden />
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -100,15 +100,15 @@ export function UnknownCard({ title, body }: { title: string; body: string }) {
 export function DesignImplications({ implication, role }: { implication: Implication; role: Role }) {
   const lens = ROLE_LENS[role];
   const cards = [
-    { k: "Keep", v: implication.keep, icon: Check, cls: "text-strong" },
-    { k: "Change", v: implication.change, icon: RefreshCw, cls: "text-mixed" },
-    { k: "Watch", v: implication.watch, icon: Eye, cls: "text-risk" },
+    { k: "Keep", v: implication.keep, icon: Check, cls: "text-strong", tint: "tint-0" },
+    { k: "Change", v: implication.change, icon: RefreshCw, cls: "text-mixed", tint: "tint-2" },
+    { k: "Watch", v: implication.watch, icon: Eye, cls: "text-risk", tint: "tint-3" },
   ];
   return (
     <Section eyebrow={lens.eyebrow} title={lens.title}>
       <div className="grid gap-4 md:grid-cols-3">
         {cards.map((c) => (
-          <div key={c.k} className="rounded-2xl border bg-card p-5">
+          <div key={c.k} className={cn("tint-top rounded-2xl border bg-card p-5 shadow-sm", c.tint)}>
             <div className={cn("flex items-center gap-2 text-xs font-semibold uppercase tracking-wider", c.cls)}><c.icon className="size-4" />{c.k}</div>
             <p className="mt-3 leading-snug">{c.v}</p>
           </div>

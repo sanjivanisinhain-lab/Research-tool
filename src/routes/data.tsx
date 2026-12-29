@@ -33,14 +33,14 @@ function DataPage() {
       <PageHeader eyebrow="Research data" title="Add research, check what the AI found, keep audiences current." sub="Files you upload here are trusted research. Input from anyone else waits in the review queue." />
       <StatusStrip />
       <Tabs defaultValue="upload" className="mt-6">
-        <TabsList className="rounded-full">
-          <TabsTrigger value="upload" className="rounded-full">Upload</TabsTrigger>
-          <TabsTrigger value="sources" className="rounded-full">Sources</TabsTrigger>
-          <TabsTrigger value="sheets" className="rounded-full">Google Sheets</TabsTrigger>
-          <TabsTrigger value="review" className="rounded-full">Review queue</TabsTrigger>
+        <TabsList className="h-auto flex-wrap justify-start rounded-3xl border bg-card p-1 shadow-sm">
+          <TabsTrigger value="upload" className="rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Upload</TabsTrigger>
+          <TabsTrigger value="sources" className="rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Sources</TabsTrigger>
+          <TabsTrigger value="sheets" className="rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Google Sheets</TabsTrigger>
+          <TabsTrigger value="review" className="rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Review queue</TabsTrigger>
           <RequestsTrigger />
-          <TabsTrigger value="team" className="rounded-full">Team</TabsTrigger>
-          <TabsTrigger value="note" className="rounded-full">Add a note</TabsTrigger>
+          <TabsTrigger value="team" className="rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Team</TabsTrigger>
+          <TabsTrigger value="note" className="rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Add a note</TabsTrigger>
         </TabsList>
         <TabsContent value="upload"><UploadTab /></TabsContent>
         <TabsContent value="sources"><SourcesTab /></TabsContent>
@@ -137,7 +137,7 @@ function SheetsTab() {
   const d = info.data;
   return (
     <div className="mt-6 space-y-6">
-      <section className="rounded-2xl border bg-card p-6">
+      <section className="tint-0 tint-top rounded-2xl border bg-card p-6 shadow-sm">
         <h2 className="text-lg font-semibold">Keep a Google Sheet up to date automatically</h2>
         <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Link the sheet where you keep call notes. The tool checks it every few minutes: new rows are added, edited rows are read again, and removed rows are flagged. A redacted copy is kept so anyone can open the exact row an insight came from. Names, numbers and cities never appear in it.</p>
         {!d.configured ? (
@@ -169,7 +169,7 @@ function SheetsTab() {
       {d.links.length > 0 && (
         <ul className="space-y-3">
           {d.links.map((l: SheetLinkInfo) => (
-            <li key={l.id} className="rounded-2xl border bg-card p-5">
+            <li key={l.id} className="tint-4 tint-top rounded-2xl border bg-card p-5 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="flex items-center gap-2 font-semibold"><Table2 className="size-4 shrink-0" /><span className="truncate">{l.name}</span>{l.source === "upload" && <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-normal">Uploaded file</span>}{!l.enabled && <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-normal">Paused</span>}</p>
@@ -211,7 +211,7 @@ function StatusStrip() {
   const n = (s: string) => jobs.data?.counts.find((c) => c.status === s)?.n ?? 0;
   const busy = n("queued") + n("running");
   return (
-    <div className="mt-2 rounded-2xl border bg-card p-4">
+    <div className="tint-0 tint-top mt-2 rounded-2xl border bg-card p-4 shadow-sm">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
         <span className="flex items-center gap-2">{busy > 0 ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4 text-strong" />}{busy > 0 ? `Working on ${busy} task${busy === 1 ? "" : "s"} (transcribing and reading)` : "AI is idle"}</span>
         <span className="text-muted-foreground">{n("done")} done{n("failed") > 0 && <> · <span className="font-medium text-risk">{n("failed")} failed</span></>}</span>
@@ -263,7 +263,7 @@ function UploadTab() {
 
   return (
     <div className="mt-6 grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-      <div className="space-y-4 rounded-2xl border bg-card p-5">
+      <div className="tint-4 tint-top space-y-4 rounded-2xl border bg-card p-5 shadow-sm">
         <Label text="Study name" hint="Groups files, e.g. “Snapdeal CX calls (Nov 2026)”. Needed for transcripts and notes files. Leave it empty for an Excel or CSV sheet with a Study column: each row's own study is used.">
           <input list="studies" className={field} value={meta.study} onChange={set("study")} placeholder="Snapdeal CX calls" />
           <datalist id="studies">{studies.map((s) => <option key={s} value={s} />)}</datalist>
@@ -292,8 +292,8 @@ function UploadTab() {
         <div role="button" tabIndex={0} aria-label="Choose files to upload" onClick={() => input.current?.click()} onKeyDown={(e) => e.key === "Enter" && input.current?.click()}
           onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); run([...e.dataTransfer.files]); }}
-          className={cn("grid cursor-pointer place-items-center rounded-2xl border-2 border-dashed bg-card px-6 py-14 text-center transition-colors", over ? "border-foreground bg-secondary" : "hover:bg-secondary/50")}>
-          <FileUp className="size-7 text-muted-foreground" />
+          className={cn("grid cursor-pointer place-items-center rounded-2xl border-2 border-dashed bg-card px-6 py-14 text-center transition-colors", over ? "border-brand bg-strong-soft" : "border-brand/35 hover:border-brand hover:bg-strong-soft/40")}>
+          <span className="tint-0 tint-soft grid size-16 place-items-center rounded-2xl"><FileUp className="size-7" /></span>
           <p className="mt-3 font-display text-lg font-semibold">Drop files here, or click to choose</p>
           <p className="mt-1 text-sm text-muted-foreground">CSV and Excel call notes · transcripts as txt, docx or pdf · recordings as mp3, wav, m4a, mp4, mov</p>
           <p className="mt-1 text-xs text-muted-foreground">Recordings are transcribed in the background. Tick the screen option to also analyse what happens on screen in videos. Scanned PDFs can't be read yet.</p>
@@ -381,7 +381,7 @@ function ReviewTab() {
       <p className="mb-3 text-sm text-muted-foreground">{q.data.total} piece{q.data.total === 1 ? "" : "s"} of evidence waiting. Nothing here is used in answers until you approve it. Showing the first {q.data.items.length}.</p>
       <ul className="space-y-3">
         {q.data.items.map((e) => (
-          <li key={e.id} className="rounded-2xl border bg-card p-5">
+          <li key={e.id} className="tint-2 tint-top rounded-2xl border bg-card p-5 shadow-sm">
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <span className="font-semibold text-foreground">{e.participantId}</span><span>{e.kind === "said" ? "said" : "did"}</span><span>· {e.theme}</span><span>· {e.sentiment}</span>
               {e.provenance === "researcher_note" && <StatusBadge tone="mixed">researcher's summary</StatusBadge>}
@@ -406,7 +406,7 @@ function NoteTab() {
   const [kind, setKind] = useState<"cx_call" | "interview">("cx_call");
   const send = useMutation({ mutationFn: () => adminApi.contribute(text, kind), onSuccess: () => setText("") });
   return (
-    <form className="mt-6 max-w-2xl space-y-4 rounded-2xl border bg-card p-5" onSubmit={(e) => { e.preventDefault(); send.mutate(); }}>
+    <form className="tint-0 tint-top mt-6 max-w-2xl space-y-4 rounded-2xl border bg-card p-5 shadow-sm" onSubmit={(e) => { e.preventDefault(); send.mutate(); }}>
       <p className="text-sm text-muted-foreground">Paste an observation, a CX call summary or feedback. It's redacted on arrival and waits in the review queue; it isn't used in answers until the research team approves it.</p>
       <select aria-label="Type" className={field} value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}><option value="cx_call">CX call</option><option value="interview">Interview / research note</option></select>
       <textarea aria-label="Note" rows={7} value={text} onChange={(e) => setText(e.target.value)} className={cn(field, "h-auto py-2")} placeholder="What did the customer say or do?" />
@@ -422,7 +422,7 @@ function NoteTab() {
 function RequestsTrigger() {
   const q = useQuery({ queryKey: ["admin", "requests"], queryFn: adminApi.studyRequests, refetchInterval: 15000 });
   const fresh = (q.data ?? []).filter((r) => r.status === "new").length;
-  return <TabsTrigger value="requests" className="rounded-full">Study requests{fresh > 0 && <span className="ml-1.5 rounded-full bg-foreground px-1.5 text-[10px] font-semibold text-background">{fresh}</span>}</TabsTrigger>;
+  return <TabsTrigger value="requests" className="rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Study requests{fresh > 0 && <span className="ml-1.5 rounded-full bg-foreground px-1.5 text-[10px] font-semibold text-background">{fresh}</span>}</TabsTrigger>;
 }
 
 const REQ_STATUS: { value: StudyRequestItem["status"]; label: string }[] = [{ value: "new", label: "New" }, { value: "accepted", label: "Accepted" }, { value: "in_progress", label: "In progress" }, { value: "done", label: "Done" }, { value: "declined", label: "Declined" }];
@@ -446,7 +446,7 @@ function RequestCard({ r, onSave, saving }: { r: StudyRequestItem; onSave: (v: {
   const [open, setOpen] = useState(r.status === "new");
   const who = [r.requester.role, r.requester.team, r.requester.area].filter(Boolean).join(" · ") || "Unknown requester";
   return (
-    <li className="rounded-2xl border bg-card p-5">
+    <li className="tint-1 tint-top rounded-2xl border bg-card p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-display text-lg font-semibold">{r.title}</p>

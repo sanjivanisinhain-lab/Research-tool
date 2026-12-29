@@ -56,10 +56,10 @@ function PersonaChat() {
       <AudiencePickerDialog open={picker} onOpenChange={setPicker} single title="Who do you want to talk to?" value={[current]} mode="combine" onApply={(v) => { if (v[0] && !send.isPending) setPid(v[0].id); }} />
       <div className="max-w-4xl">
         <div className="mb-4 flex gap-3 rounded-2xl bg-unknown-soft p-4 text-sm"><ShieldCheck className="size-4 shrink-0 text-unknown" /><div><p className="font-semibold">Simulation boundary</p><p className="text-muted-foreground">No invented memories or preferences beyond research.</p></div></div>
-        <div className="flex min-h-[560px] flex-col rounded-3xl border bg-card">
-          <div className="flex items-center justify-between border-b px-5 py-4">
-            <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-persona-soft font-display font-semibold text-persona">{current.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span><div><p className="font-semibold">{current.name}</p><p className="text-xs text-muted-foreground">Research-derived composite · Evidence mode</p></div></div>
-            <span className="rounded-full bg-persona-soft px-3 py-1 text-xs font-semibold text-persona">Research simulation</span>
+        <div className="flex min-h-[560px] flex-col rounded-3xl border bg-card shadow-md">
+          <div className="flex items-center justify-between rounded-t-3xl border-b bg-persona-soft/50 px-5 py-4">
+            <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-persona font-display font-semibold text-white ring-4 ring-card">{current.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span><div><p className="font-semibold">{current.name}</p><p className="text-xs text-muted-foreground">Research-derived composite · Evidence mode</p></div></div>
+            <span className="rounded-full bg-card px-3 py-1 text-xs font-semibold text-persona shadow-sm">Research simulation</span>
           </div>
           <div className="flex-1 space-y-4 overflow-y-auto p-5">
             <Bubble from="persona" text={INTRO} />
@@ -71,7 +71,7 @@ function PersonaChat() {
             {pendingText && (<><Bubble from="user" text={pendingText} /><div className="flex gap-1 px-2" aria-label="Persona is responding">{[0, 1, 2].map((i) => <span key={i} className="size-2 animate-pulse rounded-full bg-persona/50" style={{ animationDelay: `${i * 150}ms` }} />)}</div></>)}
           </div>
           <div className="border-t p-4">
-            <div className="mb-3 flex flex-wrap gap-2">{SUGGESTED.map((s) => <button key={s} onClick={() => go(s)} className="rounded-full border px-3 py-1.5 text-sm hover:border-foreground/40">{s}</button>)}</div>
+            <div className="mb-3 flex flex-wrap gap-2">{SUGGESTED.map((s, i) => <button key={s} onClick={() => go(s)} className={cn("tint-soft rounded-full border px-3 py-1.5 text-sm hover:brightness-95", `tint-${i % 5}`)}>{s}</button>)}</div>
             <div className="flex items-end gap-2 rounded-2xl border bg-background p-2 pl-4">
               <label htmlFor="pmsg" className="sr-only">Message</label>
               <textarea id="pmsg" rows={1} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); go(text); } }} placeholder={`Ask ${current.name}…`} className="min-h-10 flex-1 resize-none bg-transparent py-2 outline-none" />
