@@ -77,8 +77,9 @@ export async function extractSources(db: Db, ai: AiProvider, sourceIds: string[]
   for (const sourceId of sourceIds) {
     const cached = db.prepare("SELECT proposed,kept,dropped_unverified d FROM extraction_runs WHERE source_id=? AND model=? AND prompt_version=?").get(sourceId, ai.model, PROMPT_VERSION) as { proposed: number; kept: number; d: number } | undefined;
     if (cached) { results.set(sourceId, { sourceId, proposed: cached.proposed, kept: cached.kept, droppedUnverified: cached.d, cached: true }); continue; }
-    const src = db.prepare("SELECT id,participant_id,origin,quality,submitted_by FROM sources WHERE id=?").get(sourceId) as SrcInfo | undefined;
+    const src = db.prepare("SELECT id,participant_id,origin,quality,submitted_by,status FROM sources WHERE id=?").get(sourceId) as (SrcInfo & { status: string }) | undefined;
     if (!src) throw new Error(`Unknown source ${sourceId}`);
+    if (src.status === "rejected") { results.set(sourceId, { sourceId, proposed: 0, kept: 0, droppedUnverified: 0, cached: false }); continue; } // withdrawn or replaced: nothing to read
     todo.push(src);
   }
   const info = new Map(todo.map((x) => [x.id, x]));

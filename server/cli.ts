@@ -53,6 +53,26 @@ if (cmd === "check-duplicates") {
   for (const x of r.pairs) console.log(`  ${x.a} and ${x.b}: ${x.shared} of ${x.of} long lines match`);
   process.exit(0);
 }
+if (cmd === "merge-duplicates") {
+  // Without --apply nothing changes: it shows what would happen.
+  const { mergeBySheetId } = await import("./mergeDuplicates");
+  const { loadConfig } = await import("./config");
+  const cfg = loadConfig(process.env);
+  const apply = process.argv.includes("--apply");
+  const d = openDb(cfg.dbPath);
+  if (apply) {
+    const { createBackup } = await import("./backup");
+    const b = createBackup({ dbPath: cfg.dbPath, termsPath: cfg.termsPath, assetsDir: cfg.assetsDir }, { outDir: process.env["BACKUP_DIR"] ?? `${cfg.dataDir}/backups`, ...(process.env["BACKUP_PASSPHRASE"] ? { passphrase: process.env["BACKUP_PASSPHRASE"] } : {}), keep: 14 });
+    console.log(`Backup written first: ${b.file}`);
+  }
+  const r = mergeBySheetId(d, apply);
+  console.log(`Participants now: ${r.participantsBefore}`);
+  console.log(`Participants after merging: ${r.participantsAfter}`);
+  console.log(`Sheet IDs merged: ${r.merged.length}`);
+  console.log(`Identical copies of text set aside: ${r.identicalWithdrawn}`);
+  console.log(apply ? "Done. Now start the tool and press Rebuild audiences on the Research data page." : "PREVIEW ONLY: nothing was changed. To do it, run the same command with --apply at the end.");
+  process.exit(0);
+}
 if (cmd === "apply-trust-policy") {
   // Evidence extracted from research-team sources is trusted; approve any that is still pending (logged).
   const { audit } = await import("./db");

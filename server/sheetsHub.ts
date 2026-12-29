@@ -262,7 +262,7 @@ export function applyHub(c: IngestCtx, plan: HubPlan) {
     c.counts.unchanged++;
   }
   for (const e of plan.edits) {
-    const o = e.old; let pid = o.participant_id; let s1 = o.source_id, s2 = o.source2_id;
+    const o = e.old; let pid = o.participant_id || ((db.prepare("SELECT participant_id p FROM sheet_rows WHERE link_id=? AND external_id=? AND participant_id IS NOT NULL AND participant_id!='' LIMIT 1").get(c.linkId, o.external_id) as { p: string } | undefined)?.p ?? null); let s1 = o.source_id, s2 = o.source2_id;
     if (o.content_hash !== e.row.tHash) { c.rejectSource(s1, o.id); const x = part(e.row, "transcript", pid); s1 = x?.sourceId ?? null; pid = pid ?? x?.participantId ?? null; if (x?.existing) c.counts.linked++; }
     if ((o.hash2 ?? "") !== e.row.nHash) { c.rejectSource(s2, o.id); const x = part(e.row, "notes", pid); s2 = x?.sourceId ?? null; pid = pid ?? x?.participantId ?? null; if (x?.existing) c.counts.linked++; }
     db.prepare("UPDATE sheet_rows SET row_number=?, content_hash=?, hash2=?, source_id=?, source2_id=?, participant_id=?, cells_json=?, state='live', removed_at=NULL, updated_at=? WHERE id=?")
@@ -270,11 +270,14 @@ export function applyHub(c: IngestCtx, plan: HubPlan) {
     saveAttrs(pid, e.row, true);
     c.counts.edited++;
   }
+  // One ID is one person, also when it is listed on a second tab of the same sheet.
+  const known = db.prepare("SELECT participant_id p FROM sheet_rows WHERE link_id=? AND external_id=? AND participant_id IS NOT NULL AND participant_id!='' ORDER BY id LIMIT 1");
   for (const row of plan.adds) {
-    const t = part(row, "transcript", null);
-    const n = part(row, "notes", t?.participantId ?? null);
+    const earlier = (known.get(c.linkId, row.id) as { p: string } | undefined)?.p ?? null;
+    const t = part(row, "transcript", earlier);
+    const n = part(row, "notes", earlier ?? t?.participantId ?? null);
     for (const x of [t, n]) if (x?.existing) c.counts.linked++;
-    const pid = t?.participantId || n?.participantId || null;
+    const pid = earlier || t?.participantId || n?.participantId || null;
     db.prepare("INSERT INTO sheet_rows(link_id,tab,row_number,content_hash,hash2,source_id,source2_id,external_id,participant_id,cells_json,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
       .run(c.linkId, plan.tab.title, row.row, row.tHash, row.nHash || null, t?.sourceId ?? null, n?.sourceId ?? null, row.id, pid, JSON.stringify(row.display), now());
     saveAttrs(pid, row, true);
