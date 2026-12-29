@@ -24,3 +24,19 @@ describe("finding people counted twice", () => {
     expect(r.repeatedSheetIds).toEqual([]);
   });
 });
+
+describe("one sheet ID on two rows", () => {
+  it("says whether it is counted once or twice", () => {
+    const db = openDb(":memory:");
+    db.exec("INSERT INTO studies VALUES ('S1','Calls','Snapdeal','2026-09-01')");
+    db.exec("INSERT INTO sheet_links(id,name,spreadsheet_id,study_name,product,created_at) VALUES ('L1','Hub','x','Calls','Snapdeal','2026-10-01')");
+    for (const p of ["P001", "P002"]) {
+      db.prepare("INSERT INTO participants VALUES (?,'S1','{}','2026-10-01')").run(p);
+      db.prepare("INSERT INTO sources(id,study_id,participant_id,source_type,origin,title,status,created_at) VALUES (?,'S1',?,'cx_call','researcher_notes','n','approved','2026-10-01')").run(`SRC-${p}`, p);
+    }
+    const row = (tab: string, ext: string, p: string) => db.prepare("INSERT INTO sheet_rows(link_id,tab,row_number,content_hash,source_id,external_id,participant_id,cells_json,updated_at) VALUES ('L1',?,2,'h',?,?,?,'[]','2026-10-01')").run(tab, `SRC-${p}`, ext, p);
+    row("A", "JAC-01", "P001"); row("B", "JAC-01", "P001");
+    row("A", "JAC-02", "P001"); row("B", "JAC-02", "P002");
+    expect(findDuplicates(db).repeatedSheetIds.map((x) => [x.id, x.countedAs])).toEqual([["JAC-01", ["P001"]], ["JAC-02", ["P001", "P002"]]]);
+  });
+});

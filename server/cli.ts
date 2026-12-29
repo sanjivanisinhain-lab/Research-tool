@@ -41,8 +41,14 @@ if (cmd === "check-duplicates") {
   const { loadConfig } = await import("./config");
   const r = findDuplicates(openDb(loadConfig(process.env).dbPath));
   console.log(`Participants checked: ${r.participants}`);
+  const twice = r.repeatedSheetIds.filter((x) => x.countedAs.length > 1);
   console.log(`Participant IDs on more than one sheet row: ${r.repeatedSheetIds.length}`);
-  for (const x of r.repeatedSheetIds) console.log(`  ${x.id}: ${x.rows} rows`);
+  console.log(`  of these, counted more than once: ${twice.length}`);
+  const places = new Map<string, number>();
+  for (const x of r.repeatedSheetIds) { const k = x.where.join("  +  "); places.set(k, (places.get(k) ?? 0) + 1); }
+  console.log("Where the repeated rows are (sheet / tab):");
+  for (const [k, n] of places) console.log(`  ${n} IDs: ${k}`);
+  for (const x of twice) console.log(`  ${x.id} is counted as ${x.countedAs.join(" and ")}`);
   console.log(`Pairs with the same text: ${r.pairs.length}`);
   for (const x of r.pairs) console.log(`  ${x.a} and ${x.b}: ${x.shared} of ${x.of} long lines match`);
   process.exit(0);

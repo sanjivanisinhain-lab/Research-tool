@@ -2,7 +2,7 @@
 import type { Db } from "./db";
 
 export type DuplicatePair = { a: string; b: string; shared: number; of: number };
-export type DuplicateReport = { participants: number; pairs: DuplicatePair[]; repeatedSheetIds: { id: string; rows: number }[] };
+export type DuplicateReport = { participants: number; pairs: DuplicatePair[]; repeatedSheetIds: { id: string; rows: number; where: string[]; countedAs: string[] }[] };
 
 const MIN_CHARS = 40; // short replies ("haan theek hai") are said by many different people
 
@@ -32,6 +32,15 @@ export function findDuplicates(db: Db): DuplicateReport {
     if (n >= 3 || n / of >= 0.5) pairs.push({ a, b, shared: n, of });
   }
   pairs.sort((x, y) => y.shared / y.of - x.shared / x.of || y.shared - x.shared);
-  const repeatedSheetIds = db.prepare("SELECT external_id id, COUNT(*) rows FROM sheet_rows WHERE state='live' AND external_id IS NOT NULL GROUP BY external_id HAVING COUNT(*) > 1 ORDER BY external_id").all() as { id: string; rows: number }[];
+  // Two rows with one sheet ID only inflate numbers if they ended up as different participants that both still count.
+  const active = new Set((db.prepare("SELECT DISTINCT participant_id p FROM sources WHERE status!='rejected' AND participant_id IS NOT NULL").all() as { p: string }[]).map((x) => x.p));
+  const sheet = db.prepare("SELECT r.external_id e, l.name n, r.tab tab, r.participant_id p, s1.participant_id p1, s2.participant_id p2 FROM sheet_rows r JOIN sheet_links l ON l.id=r.link_id LEFT JOIN sources s1 ON s1.id=r.source_id LEFT JOIN sources s2 ON s2.id=r.source2_id WHERE r.state='live' AND r.external_id IS NOT NULL ORDER BY r.external_id").all() as { e: string; n: string; tab: string; p: string | null; p1: string | null; p2: string | null }[];
+  const byId = new Map<string, typeof sheet>();
+  for (const r of sheet) byId.set(r.e, [...(byId.get(r.e) ?? []), r]);
+  const repeatedSheetIds = [...byId].filter(([, v]) => v.length > 1).map(([id, v]) => ({
+    id, rows: v.length,
+    where: v.map((r) => `${r.n} / ${r.tab}`),
+    countedAs: [...new Set(v.flatMap((r) => [r.p, r.p1, r.p2]).filter((p): p is string => !!p && active.has(p)))].sort(),
+  }));
   return { participants: lines.size, pairs, repeatedSheetIds };
 }
