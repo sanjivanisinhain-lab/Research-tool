@@ -107,17 +107,22 @@ function AskPage() {
   return (
     <div>
       <PageHeader eyebrow="Evidence-only assistant" title="What do you want to understand?" sub="Ask about behaviour, assess an idea, or improve your research. Answers stay inside the evidence your team already has." />
-      <div className="mb-3 flex items-center justify-between"><Eyebrow>Audience</Eyebrow><span className="text-xs tabular-nums text-muted-foreground">{count.data ?? "–"} represented participants{mode === "compare" && audience.length > 1 ? " · comparing" : ""}</span></div>
-      {auto && audience.length === 0 && <p className="mb-2 flex items-center gap-2 text-sm"><span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">Auto</span><span className="text-muted-foreground">We'll choose the audience from your question — you'll see which one, and can change it.</span></p>}
-      <AudienceChips audience={audience} onRemove={(id) => setAudience((a) => { const n = a.filter((x) => x.id !== id); if (!n.length) setAuto(true); return n; })} onAdd={() => setPicker(true)} />
-      <div className="mt-3"><PersonaChips selected={audience.map((a) => a.id)} onSelect={(p) => { setAuto(false); setAudience((a) => a.some((x) => x.id === p.id) ? a.filter((x) => x.id !== p.id) : [...a, p]); }} /></div>
-      <div className="ask-composer mt-5 rounded-2xl border bg-card p-3 focus-within:border-brand/40">
+      <div className="ask-composer rounded-2xl border bg-card p-3 focus-within:border-brand/40">
         <label htmlFor="ask" className="sr-only">Your question</label>
-        <textarea id="ask" rows={4} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (q.trim() && (auto || audience.length > 0) && !ask.isPending) submit(); } }} placeholder="Ask what the research suggests, review a script, or share an idea… (Enter to send, Shift+Enter for a new line)" className="w-full resize-none bg-transparent p-3 text-lg outline-none placeholder:text-muted-foreground" />
+        <textarea id="ask" rows={3} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (q.trim() && (auto || audience.length > 0) && !ask.isPending) submit(); } }} placeholder="Ask about your users, or share an idea…" className="w-full resize-none bg-transparent p-3 text-lg outline-none placeholder:text-muted-foreground" />
         {dictation.listening && <p role="status" className="px-3 pb-3 text-sm text-brand">Listening… {dictation.interim}</p>}
         {dictation.error && <p role="alert" className="px-3 pb-3 text-xs text-risk">{dictation.error}</p>}
         {showTranscript && <section className="mx-3 mb-3 rounded-lg border bg-muted/40 p-3"><div className="mb-2 flex items-center justify-between"><label htmlFor="cx-transcript" className="text-xs font-semibold">CX transcript · your material</label><Button variant="ghost" size="icon" aria-label="Remove pasted transcript" onClick={() => { setShowTranscript(false); setTranscript(""); }}><X /></Button></div><textarea id="cx-transcript" rows={4} value={transcript} onChange={(e) => setTranscript(e.target.value)} placeholder="Paste caller notes or a transcript in English, Hindi or Hinglish…" className="w-full resize-y bg-transparent text-sm outline-none" /><p className="mt-2 text-xs text-muted-foreground">Not added to repository evidence. The mock answer does not analyse this transcript.</p></section>}
         {files.length > 0 && <div className="flex flex-wrap gap-2 px-3 pb-2">{files.map((f) => <span key={f.name} className="rounded-full bg-secondary px-3 py-1 text-xs">Your material · {f.name}</span>)}</div>}
+        <section aria-label="Audience" className="space-y-2 border-t px-1 py-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <Eyebrow>Audience</Eyebrow>
+            {auto && audience.length === 0 && <span className="flex items-center gap-2 text-xs text-muted-foreground"><span className="shrink-0 whitespace-nowrap rounded-full bg-brand-soft px-2.5 py-0.5 font-semibold text-brand">Auto</span>Chosen from your question</span>}
+            <AudienceChips audience={audience} onRemove={(id) => setAudience((a) => { const n = a.filter((x) => x.id !== id); if (!n.length) setAuto(true); return n; })} onAdd={() => setPicker(true)} />
+            <span className="ml-auto text-xs tabular-nums text-muted-foreground">{count.data ?? "–"} represented participants{mode === "compare" && audience.length > 1 ? " · comparing" : ""}</span>
+          </div>
+          <PersonaChips selected={audience.map((a) => a.id)} onSelect={(p) => { setAuto(false); setAudience((a) => a.some((x) => x.id === p.id) ? a.filter((x) => x.id !== p.id) : [...a, p]); }} />
+        </section>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
           <div className="flex flex-wrap items-center gap-1">
           <Button variant="ghost" size="icon" title="Add material" aria-label="Add material" onClick={() => fileRef.current?.click()} className="rounded-full text-muted-foreground"><Paperclip /></Button>
@@ -128,9 +133,9 @@ function AskPage() {
           <Button className="rounded-full px-5" disabled={!q.trim() || (!auto && audience.length === 0)} onClick={submit}><Send className="size-4" />Ask research</Button>
         </div>
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">Voice input requires microphone permission and may use your browser’s speech service.</p>
-      <p className="mt-3 flex items-center justify-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="size-3.5" />Attachments are your material, not repository evidence. Local files must be reattached after a reload.</p>
-      <div className="mt-10">
+      <p className="mt-2 text-xs text-muted-foreground">Enter to send, Shift+Enter for a new line. Voice input requires microphone permission and may use your browser’s speech service.</p>
+      <p className="mt-1 flex items-start gap-2 text-xs text-muted-foreground"><ShieldCheck className="mt-0.5 size-3.5 shrink-0" />Attachments are your material, not repository evidence. Local files must be reattached after a reload.</p>
+      <div className="mt-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <Eyebrow>Starter prompts for {roleLabel(role)}</Eyebrow>
           <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Switch role to preview prompts">

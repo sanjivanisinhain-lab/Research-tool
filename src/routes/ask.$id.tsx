@@ -7,7 +7,7 @@ import { useAnswer, useProfile } from "@/api/hooks";
 import { AnswerView, FollowUpThread } from "@/components/research/AnswerView";
 import { FollowUpComposer } from "@/components/research/AnswerParts";
 import { AudiencePickerDialog } from "@/components/research/AudiencePickerDialog";
-import { ClaimTag, EmptyState, ErrorState, Eyebrow, LoadingBlock, relativeTime } from "@/components/research/primitives";
+import { ClaimTag, EmptyState, ErrorState, LoadingBlock, relativeTime } from "@/components/research/primitives";
 import { Button } from "@/components/ui/button";
 import { PersonaChips } from "@/components/research/PersonaChips";
 import { roleLabel } from "@/lib/roleLens";
@@ -48,20 +48,13 @@ function AnswerPage() {
         </div>
       </div>
       <h1 className="mt-6 text-3xl font-semibold md:text-[2.5rem] md:leading-tight">{a.question}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{a.audience.map((x) => x.name).join(" · ")} · saved {relativeTime(a.savedAt)}</p>
-      {a.autoAudience && (
-        <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-brand/30 bg-brand-soft/50 px-4 py-2.5 text-sm">
-          <span><strong>Audience chosen for you:</strong> {a.audience.length ? a.audience.map((x) => x.name).join(" + ") : "all users (the question didn't point to one group)"}</span>
-          {a.audience.length > 0 && <Button variant="link" className="h-auto p-0" disabled={reask.isPending} onClick={() => reask.mutate({ question: a.question, audience: [], mode: "combine", attachments: a.attachments ?? [] })}>Use all users instead</Button>}
-          <Button variant="link" className="h-auto p-0" onClick={() => setPicker(true)}>Choose another</Button>
-        </p>
-      )}
-      <div className="mt-4"><PersonaChips selected={a.audience.map((x) => x.id)} onSelect={(p) => reask.mutate({ question: a.question, audience: [p], mode: "combine", attachments: a.attachments ?? [] })} /></div>
-      <div className="mt-6 rounded-2xl border bg-card/60 p-5">
-        <Eyebrow>You asked</Eyebrow><p className="mt-1.5">{a.question}</p>
-        {a.attachments?.length ? <p className="mt-2 text-xs text-muted-foreground">Your material: {a.attachments.map((x) => x.name).join(", ")}</p> : null}
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+        <span>{a.autoAudience && <strong className="font-semibold text-foreground">Audience chosen for you: </strong>}{a.audience.length ? a.audience.map((x) => x.name).join(a.autoAudience ? " + " : " · ") : a.autoAudience ? "all users (the question didn't point to one group)" : "All users"} · saved {relativeTime(a.savedAt)}</span>
+        {a.autoAudience && a.audience.length > 0 && <Button variant="link" className="h-auto p-0" disabled={reask.isPending} onClick={() => reask.mutate({ question: a.question, audience: [], mode: "combine", attachments: a.attachments ?? [] })}>Use all users instead</Button>}
       </div>
-      <div className="mt-10"><AnswerView answer={a} role={profile.data?.role ?? "designer"} onFollowUp={focus} onCompare={() => setPicker(true)} onPlanTest={() => reask.mutate({ question: "How should I test this?", audience: a.audience, mode: "combine", attachments: [], contextAnswerId: a.id })}
+      {a.attachments?.length ? <p className="mt-1 text-xs text-muted-foreground">Your material: {a.attachments.map((x) => x.name).join(", ")}</p> : null}
+      <div className="mt-4"><PersonaChips selected={a.audience.map((x) => x.id)} onSelect={(p) => reask.mutate({ question: a.question, audience: [p], mode: "combine", attachments: a.attachments ?? [] })} /></div>
+      <div className="mt-6"><AnswerView answer={a} role={profile.data?.role ?? "designer"} onFollowUp={focus} onCompare={() => setPicker(true)} onPlanTest={() => reask.mutate({ question: "How should I test this?", audience: a.audience, mode: "combine", attachments: [], contextAnswerId: a.id })}
           {...(a.variant === "study_plan" && a.studyPlan ? { onReviewQuestions: () => reask.mutate({ question: "Check these questions for bias", audience: a.audience, mode: "combine", attachments: [{ name: "Study plan questions", kind: "transcript", text: a.studyPlan!.questions.map((q, i) => `${i + 1}. ${q}`).join("\n") }] }) } : {})} /></div>
       <FollowUpThread role={profile.data?.role ?? "designer"} followUps={a.followUps ?? []} pendingText={pendingText} error={follow.isError ? (follow.error as Error).message : null} />
       <FollowUpComposer onSend={(t) => follow.mutate(t)} pending={follow.isPending} />

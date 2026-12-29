@@ -30,7 +30,9 @@ function Saved() {
       </div>
       {q.isLoading && <LoadingBlock />}
       {q.isError && <ErrorState onRetry={() => q.refetch()} />}
-      {q.data && rows.length === 0 && <EmptyState title="Nothing saved matches" body="Try a different search or filter." />}
+      {q.data && rows.length === 0 && (q.data.length === 0
+        ? <EmptyState title="Nothing saved yet" body="Questions you ask, assessments and persona conversations appear here." />
+        : <EmptyState title="Nothing saved matches" body="Try a different search or filter." />)}
       {rows.length > 0 && (
         <div className="overflow-hidden rounded-lg border bg-card">
           <div className="hidden grid-cols-[minmax(0,1fr)_140px_125px_100px_16px] gap-3 border-b bg-muted/40 px-5 py-4 xl:grid">

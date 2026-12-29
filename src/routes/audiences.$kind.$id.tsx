@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { filtersApi } from "@/api/filters";
 import { useAudience } from "@/api/hooks";
+import { IS_MOCK } from "@/config/dataMode";
 import { EmptyState, ErrorState, Eyebrow, LANG_LABEL, LoadingBlock } from "@/components/research/primitives";
 import { Button } from "@/components/ui/button";
 import type { AudienceKind } from "@/types/research";
@@ -38,7 +39,7 @@ function Detail() {
       <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-2xl">
           <Eyebrow className="text-brand">{a.ref.kind === "segment" ? "Segment" : "Persona · research-derived composite"}</Eyebrow>
-          <h1 className="mt-3 text-5xl font-semibold">{a.ref.name}</h1>
+          <h1 className="mt-2 text-3xl font-semibold md:text-4xl">{a.ref.name}</h1>
           <p className="mt-3 text-lg text-muted-foreground">{a.description}</p>
         </div>
         <div className="flex flex-wrap gap-2">{a.ref.kind === "custom" && <Button variant="outline" className="rounded-full px-5" disabled={remove.isPending} onClick={() => remove.mutate()}>Remove this audience</Button>}<Button asChild className="rounded-full px-5"><Link to="/" search={{ audience: a.ref.id }}>Ask about this audience</Link></Button></div>
@@ -50,7 +51,7 @@ function Detail() {
               <div key={k as string}><dt className="text-xs uppercase tracking-wider text-background/60">{k}</dt><dd className="font-display text-4xl font-semibold tabular-nums">{v}</dd></div>
             ))}
           </dl>
-          <p className="mt-8 text-xs text-background/60">Updated {new Date(a.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} · Simulated research data</p>
+          <p className="mt-8 text-xs text-background/60">Updated {new Date(a.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} · {IS_MOCK ? "Simulated research data" : "Real research data"}</p>
         </div>
         <Card title="Defining behaviours" items={a.definingBehaviours} />
         <Card title="Needs and motivations" items={a.needs} />

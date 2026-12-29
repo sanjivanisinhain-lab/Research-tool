@@ -140,11 +140,11 @@ export function AudienceChips({
 
 export function PageHeader({ eyebrow, title, sub, children }: { eyebrow: string; title: ReactNode; sub?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="mb-9 flex flex-wrap items-end justify-between gap-6 border-b pb-8">
-      <div className="max-w-2xl">
-        <Eyebrow className="mb-3 text-brand">{eyebrow}</Eyebrow>
-        <h1 className="text-3xl font-semibold leading-[1.12] md:text-5xl">{title}</h1>
-        {sub && <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">{sub}</p>}
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b pb-5">
+      <div className="max-w-3xl">
+        <Eyebrow className="mb-2 text-brand">{eyebrow}</Eyebrow>
+        <h1 className="text-2xl font-semibold leading-tight md:text-3xl">{title}</h1>
+        {sub && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{sub}</p>}
       </div>
       {children}
     </header>
