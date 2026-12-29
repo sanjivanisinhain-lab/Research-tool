@@ -32,7 +32,7 @@ export const ROLE_STARTERS: Record<Role, readonly [string, string][]> = {
     ["Said vs did", "Compare stated preferences vs actual click behaviour in cart."],
   ],
   designer: [
-    ["Design feedback", "Would this offer card hierarchy work for Deal-Driven Explorers?"],
+    ["Design feedback", "Would this offer card hierarchy work for our shoppers?"],
     ["Friction", "Where do users experience visual or cognitive friction in checkout?"],
     ["Trust", "What makes reassurance messaging feel genuine before payment?"],
     ["Behaviour", "Why do Tier 2 users abandon their cart at the review step?"],
@@ -40,7 +40,7 @@ export const ROLE_STARTERS: Record<Role, readonly [string, string][]> = {
   pm: [
     ["Behaviour", "What is the primary driver behind cart abandonment for Tier 2 cohorts?"],
     ["Confidence", "How confident can we be that delivery charges cause drop-offs?"],
-    ["Trade-offs", "What trade-offs do Repeat Buyers make between speed and cost?"],
+    ["Trade-offs", "What trade-offs do repeat buyers make between speed and cost?"],
     ["Decision support", "What evidence exists to support removing the countdown timer?"],
   ],
   cx: [
@@ -50,14 +50,14 @@ export const ROLE_STARTERS: Record<Role, readonly [string, string][]> = {
     ["Confusion", "Do Tier 2 callers report confusion with coupon application?"],
   ],
   marketing: [
-    ["Positioning", "Which value proposition resonates most with Deal-Driven Explorers?"],
+    ["Positioning", "Which value proposition resonates most with deal-focused shoppers?"],
     ["Messaging", "How do shoppers perceive 'Save ₹600' vs flat discount messaging?"],
     ["Trust signals", "What trust signals are necessary before first-time buyers commit?"],
     ["Language", "What language do users use when discussing genuine deals?"],
   ],
   other: [
     ["Behaviour", "Why do Tier 2 users abandon their cart?"],
-    ["Design feedback", "Would this offer card work for Deal-Driven Explorers?"],
+    ["Design feedback", "Would this offer card work for our shoppers?"],
     ["Trust", "What makes reassurance messaging feel genuine before payment?"],
     ["Evidence gap", "Do new users prefer dark mode?"],
   ],
