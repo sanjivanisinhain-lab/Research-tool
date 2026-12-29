@@ -83,7 +83,7 @@
   --card-foreground: oklch(0.19 0.01 70);
   --popover: oklch(0.993 0.005 85);
   --popover-foreground: oklch(0.19 0.01 70);
-  --primary: oklch(0.2 0.01 70);
+  --primary: oklch(0.38 0.085 157);
   --primary-foreground: oklch(0.98 0.008 85);
   --secondary: oklch(0.94 0.014 85);
   --secondary-foreground: oklch(0.22 0.01 70);
@@ -116,13 +116,13 @@
   --chart-3: oklch(0.52 0.12 25);
   --chart-4: oklch(0.45 0.09 300);
   --chart-5: oklch(0.5 0.015 70);
-  --sidebar: oklch(0.967 0.008 82);
-  --sidebar-foreground: oklch(0.22 0.01 70);
+  --sidebar: oklch(0.27 0.048 158);
+  --sidebar-foreground: oklch(0.95 0.018 130);
   --sidebar-primary: oklch(0.2 0.01 70);
   --sidebar-primary-foreground: oklch(0.98 0.008 85);
-  --sidebar-accent: oklch(0.91 0.02 82);
-  --sidebar-accent-foreground: oklch(0.2 0.01 70);
-  --sidebar-border: oklch(0.87 0.016 82);
+  --sidebar-accent: oklch(0.34 0.055 158);
+  --sidebar-accent-foreground: oklch(0.97 0.015 130);
+  --sidebar-border: oklch(0.38 0.045 158);
   --sidebar-ring: oklch(0.38 0.07 155);
 }
 
@@ -165,3 +165,30 @@ input, textarea, select { min-width: 0; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .research-card:hover { transform: none; }
 }
+
+/* Visual layer: soft colour washes and a small set of accent tints, shared by every page. */
+#main {
+  background:
+    radial-gradient(900px 420px at 100% 0%, color-mix(in oklab, var(--persona) 9%, transparent), transparent 70%),
+    radial-gradient(800px 420px at 0% 100%, color-mix(in oklab, var(--mixed) 10%, transparent), transparent 70%),
+    var(--background);
+}
+.hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(120deg, color-mix(in oklab, var(--strong) 18%, var(--card)), var(--card) 52%, color-mix(in oklab, var(--mixed) 20%, var(--card)));
+  box-shadow: var(--shadow-editorial);
+}
+.hero::before, .hero::after { content: ""; position: absolute; z-index: -1; border-radius: 999px; }
+.hero::before { width: 15rem; height: 15rem; right: -3.5rem; top: -7rem; background: color-mix(in oklab, var(--persona) 17%, transparent); }
+.hero::after { width: 8rem; height: 8rem; right: 8rem; bottom: -5rem; border: 1.5rem solid color-mix(in oklab, var(--strong) 14%, transparent); }
+.tint-0 { --tint: oklch(0.52 0.11 155); }
+.tint-1 { --tint: oklch(0.55 0.13 300); }
+.tint-2 { --tint: oklch(0.62 0.13 65); }
+.tint-3 { --tint: oklch(0.56 0.14 28); }
+.tint-4 { --tint: oklch(0.54 0.11 240); }
+.tint-soft { background: color-mix(in oklab, var(--tint) 15%, var(--card)); color: color-mix(in oklab, var(--tint) 72%, black); }
+.tint-solid { background: var(--tint); }
+.tint-top { border-top: 4px solid var(--tint); }
+.stat-panel { background: linear-gradient(155deg, oklch(0.36 0.08 157), oklch(0.22 0.045 165)); color: var(--brand-foreground); }
+.ask-composer { border-color: color-mix(in oklab, var(--brand) 25%, var(--border)); box-shadow: var(--shadow-lift); }
+@media (max-width: 640px) { .hero::before, .hero::after { display: none; } }

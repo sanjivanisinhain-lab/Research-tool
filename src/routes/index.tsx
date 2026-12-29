@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Paperclip, Send, ShieldCheck, Loader2, Check, Mic, Square, FileText, X } from "lucide-react";
+import { ArrowRight, Lightbulb, MessagesSquare, Search, Compass, Paperclip, Send, ShieldCheck, Loader2, Check, Mic, Square, FileText, X } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { api } from "@/api";
 import { useAudiences, useParticipantCount, useProfile, useSaveProfile } from "@/api/hooks";
@@ -147,12 +147,13 @@ function AskPage() {
           </div>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
-        {ROLE_STARTERS[role].map(([k, t]) => (
-          <Button variant="outline" key={t} onClick={() => setQ(t)} className="research-card group flex h-auto items-center justify-between gap-4 whitespace-normal rounded-xl border bg-card p-5 text-left font-normal">
-            <span><span className="eyebrow text-brand">{k}</span><span className="mt-1.5 block">{t}</span></span>
+        {ROLE_STARTERS[role].map(([k, t], i) => { const Icon = [Lightbulb, Search, MessagesSquare, Compass][i % 4]!; return (
+          <Button variant="outline" key={t} onClick={() => setQ(t)} className="research-card group flex h-auto items-center justify-between gap-4 whitespace-normal rounded-2xl border bg-card p-5 text-left font-normal">
+            <span className={`tint-${i % 4} tint-soft grid size-11 shrink-0 place-items-center rounded-2xl`} aria-hidden><Icon className="size-5" /></span>
+            <span className="flex-1"><span className="eyebrow text-brand">{k}</span><span className="mt-1.5 block">{t}</span></span>
             <ArrowRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
           </Button>
-        ))}
+        ); })}
         </div>
       </div>
       <AudiencePickerDialog open={picker} onOpenChange={setPicker} value={audience} mode={mode} onApply={(v, m) => { setAudience(v); setAuto(v.length === 0); setMode(m); }} />

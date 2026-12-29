@@ -14,12 +14,14 @@ export const Route = createFileRoute("/audiences/$kind/$id")({
   component: Detail,
 });
 
+const CARD_TINT: Record<string, string> = { "Defining behaviours": "tint-0", "Needs and motivations": "tint-4", "Pain points": "tint-3", "Jobs to be done": "tint-1", "Purchase triggers": "tint-2", "Trust barriers": "tint-3" };
+
 function Card({ title, items, tone }: { title: string; items?: string[] | undefined; tone?: string }) {
   if (!items?.length) return null;
   return (
-    <div className={`rounded-2xl border p-5 ${tone ?? "bg-card"}`}>
+    <div className={`${CARD_TINT[title] ?? "tint-0"} tint-top rounded-2xl border p-5 ${tone ?? "bg-card"}`}>
       <Eyebrow>{title}</Eyebrow>
-      <ul className="mt-3 space-y-2">{items.map((i) => <li key={i} className="flex gap-2 text-sm leading-snug"><span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-foreground/40" />{i}</li>)}</ul>
+      <ul className="mt-3 space-y-2">{items.map((i) => <li key={i} className="flex gap-2 text-sm leading-snug"><span className="mt-1.5 size-1.5 shrink-0 rounded-full tint-solid" />{i}</li>)}</ul>
     </div>
   );
 }
@@ -44,14 +46,14 @@ function Detail() {
         </div>
         <div className="flex flex-wrap gap-2">{a.ref.kind === "custom" && <Button variant="outline" className="rounded-full px-5" disabled={remove.isPending} onClick={() => remove.mutate()}>Remove this audience</Button>}<Button asChild className="rounded-full px-5"><Link to="/" search={{ audience: a.ref.id }}>Ask about this audience</Link></Button></div>
       </div>
-      <div className="mt-10 grid gap-4 lg:grid-cols-3">
-        <div className="rounded-3xl bg-foreground p-6 text-background lg:row-span-2">
+      <div className="mt-8 grid gap-4 lg:grid-cols-3">
+        <div className="stat-panel rounded-3xl p-6 lg:row-span-2">
           <dl className="space-y-6">
             {[["Represented participants", a.ref.participants], ["Evidence strength", `${a.evidenceStrength}%`], ["Research sources", a.sources]].map(([k, v]) => (
-              <div key={k as string}><dt className="text-xs uppercase tracking-wider text-background/60">{k}</dt><dd className="font-display text-4xl font-semibold tabular-nums">{v}</dd></div>
+              <div key={k as string}><dt className="text-xs uppercase tracking-wider text-brand-foreground/70">{k}</dt><dd className="font-display text-4xl font-semibold tabular-nums">{v}</dd></div>
             ))}
           </dl>
-          <p className="mt-8 text-xs text-background/60">Updated {new Date(a.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} · {IS_MOCK ? "Simulated research data" : "Real research data"}</p>
+          <p className="mt-8 text-xs text-brand-foreground/70">Updated {new Date(a.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} · {IS_MOCK ? "Simulated research data" : "Real research data"}</p>
         </div>
         <Card title="Defining behaviours" items={a.definingBehaviours} />
         <Card title="Needs and motivations" items={a.needs} />

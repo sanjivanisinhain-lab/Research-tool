@@ -40,17 +40,18 @@ function Audiences() {
       {q.isError && <ErrorState onRetry={() => q.refetch()} />}
       {q.data && list.length === 0 && <EmptyState title={tab === "custom" ? "No saved audiences yet" : "No audiences match"} body={tab === "custom" ? "Pick some details above and press Use this audience. It is saved here." : "Try a different search."} />}
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {list.map((a) => {
+        {list.map((a, i) => {
           const high = a.evidenceStrength >= 75;
           return (
-            <Link key={a.ref.id} to="/audiences/$kind/$id" params={{ kind: a.ref.kind, id: a.ref.id }} className="research-card group flex flex-col rounded-lg border bg-card p-6 hover:border-foreground/30">
+            <Link key={a.ref.id} to="/audiences/$kind/$id" params={{ kind: a.ref.kind, id: a.ref.id }} className={`tint-${i % 5} tint-top research-card group flex flex-col rounded-2xl border bg-card p-6 hover:border-foreground/30`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <span className={cn("grid size-12 place-items-center rounded-2xl font-display text-lg font-semibold", a.ref.kind === "segment" ? "bg-segment-soft text-segment" : "bg-persona-soft text-persona")}>{a.initials}</span>
+                <span className="tint-soft grid size-14 place-items-center rounded-2xl font-display text-xl font-semibold">{a.initials}</span>
                 <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", high ? "bg-strong-soft text-strong" : "bg-mixed-soft text-mixed")}>{a.evidenceStrength}% evidence · {high ? "High" : "Medium"}</span>
               </div>
               <h2 className="mt-5 text-xl font-semibold">{a.ref.name}</h2>
               <p className="mt-1 flex-1 text-sm text-muted-foreground">{a.description}</p>
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-xs">
+              <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden><div className="tint-solid h-full rounded-full" style={{ width: `${a.evidenceStrength}%` }} /></div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="text-muted-foreground"><b className="text-foreground tabular-nums">{a.ref.participants}</b> participants · <b className="text-foreground">{a.corePatterns}</b> patterns</span>
                 <span className="inline-flex items-center gap-1 font-medium">Explore <ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>
               </div>

@@ -56,41 +56,41 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex h-screen w-full overflow-hidden">
-      <aside className="flex w-16 shrink-0 flex-col border-r bg-sidebar px-2 py-5 lg:w-64 lg:px-4">
+      <aside className="flex w-16 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-2 py-5 text-sidebar-foreground lg:w-64 lg:px-4">
         <div className="flex items-center gap-2.5 px-1">
-          <Logo />
+          <Logo inverted />
           <span className="hidden font-display text-lg font-semibold leading-none lg:inline">Research Hub</span>
-          <span className="ml-auto hidden rounded-md border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground lg:inline">{IS_MOCK ? "Demo" : "Internal"}</span>
+          <span className="ml-auto hidden rounded-md border border-sidebar-border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sidebar-foreground/70 lg:inline">{IS_MOCK ? "Demo" : "Internal"}</span>
         </div>
-        <Link to="/" aria-label="New question" className="mt-6 flex h-10 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+        <Link to="/" aria-label="New question" className="mt-6 flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-foreground text-sm font-semibold text-brand shadow-sm hover:bg-brand-soft">
           <Plus className="size-4" /><span className="hidden lg:inline">New question</span>
         </Link>
         <nav className="mt-5 space-y-0.5" aria-label="Main">
           {NAV.filter((n) => n.to !== "/data" || isAdmin).map((n) => {
             const active = n.match(path);
             return (
-              <Link key={n.to} to={n.to} title={n.label} aria-current={active ? "page" : undefined} className={cn("flex h-10 items-center justify-center gap-3 rounded-xl px-3 text-sm lg:justify-start", active ? "bg-card font-semibold shadow-sm" : "text-foreground/70 hover:bg-sidebar-accent hover:text-foreground")}>
+              <Link key={n.to} to={n.to} title={n.label} aria-current={active ? "page" : undefined} className={cn("flex h-10 items-center justify-center gap-3 rounded-xl px-3 text-sm lg:justify-start", active ? "bg-sidebar-accent font-semibold shadow-sm ring-1 ring-sidebar-border" : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground")}>
                 <n.icon className="size-[18px] shrink-0" /><span className="hidden lg:inline">{n.label}</span>
               </Link>
             );
           })}
         </nav>
-        <div className="mt-6 hidden border-t pt-5 lg:block">
+        <div className="mt-6 hidden border-t border-sidebar-border pt-5 lg:block">
           <div className="mb-2 flex items-center justify-between px-1">
-            <span className="eyebrow">Recent work</span>
+            <span className="eyebrow text-sidebar-foreground/60">Recent work</span>
             <Link to="/saved" className="text-xs font-medium hover:underline">View all</Link>
           </div>
           {saved.isLoading && <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10" />)}</div>}
-          {saved.isError && <button onClick={() => saved.refetch()} className="px-1 text-xs text-risk">Couldn't load. Retry</button>}
-          {saved.data?.length === 0 && <p className="px-1 text-xs text-muted-foreground">Nothing yet.</p>}
+          {saved.isError && <button onClick={() => saved.refetch()} className="px-1 text-xs text-sidebar-foreground underline">Couldn't load. Retry</button>}
+          {saved.data?.length === 0 && <p className="px-1 text-xs text-sidebar-foreground/60">Nothing yet.</p>}
           <ul className="space-y-0.5">
             {saved.data?.slice(0, 3).map((s) => {
               const Icon = WORK_ICON[s.type];
               return (
                 <li key={s.id}>
                   <WorkLink item={s} className="flex items-start gap-2.5 rounded-lg p-2 hover:bg-sidebar-accent">
-                    <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-card"><Icon className="size-3.5" /></span>
-                    <span className="min-w-0"><span className="block truncate text-[13px] font-medium">{s.title}</span><span className="text-[11px] text-muted-foreground">{relativeTime(s.updatedAt)}</span></span>
+                    <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-sidebar-accent"><Icon className="size-3.5" /></span>
+                    <span className="min-w-0"><span className="block truncate text-[13px] font-medium">{s.title}</span><span className="text-[11px] text-sidebar-foreground/60">{relativeTime(s.updatedAt)}</span></span>
                   </WorkLink>
                 </li>
               );
@@ -98,15 +98,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           </ul>
         </div>
         <div className="mt-auto space-y-3">
-          <SimulatedDataBadge className="hidden px-1 lg:inline-flex" />
+          <SimulatedDataBadge className="hidden px-1 text-sidebar-foreground/70 lg:inline-flex" />
           <DropdownMenu>
             <DropdownMenuTrigger className="flex w-full items-center gap-2.5 rounded-xl p-1.5 text-left hover:bg-sidebar-accent">
               <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand">{p ? initials : "?"}</span>
               <span className="hidden min-w-0 flex-1 lg:block">
                 <span className="block truncate text-sm font-semibold">{roleLabel(p?.role)}</span>
-                <span className="block truncate text-xs text-muted-foreground">{p?.team ?? "Set up your profile"}</span>
+                <span className="block truncate text-xs text-sidebar-foreground/60">{p?.team ?? "Set up your profile"}</span>
               </span>
-              <MoreHorizontal className="hidden size-4 text-muted-foreground lg:block" />
+              <MoreHorizontal className="hidden size-4 text-sidebar-foreground/60 lg:block" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" side="top">
               {!IS_MOCK && me.data?.user && (
