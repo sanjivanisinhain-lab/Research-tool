@@ -36,6 +36,17 @@ if (cmd === "reset-password" || cmd === "make-admin") {
   }
   process.exit(0);
 }
+if (cmd === "check-duplicates") {
+  const { findDuplicates } = await import("./duplicates");
+  const { loadConfig } = await import("./config");
+  const r = findDuplicates(openDb(loadConfig(process.env).dbPath));
+  console.log(`Participants checked: ${r.participants}`);
+  console.log(`Participant IDs on more than one sheet row: ${r.repeatedSheetIds.length}`);
+  for (const x of r.repeatedSheetIds) console.log(`  ${x.id}: ${x.rows} rows`);
+  console.log(`Pairs with the same text: ${r.pairs.length}`);
+  for (const x of r.pairs) console.log(`  ${x.a} and ${x.b}: ${x.shared} of ${x.of} long lines match`);
+  process.exit(0);
+}
 if (cmd === "apply-trust-policy") {
   // Evidence extracted from research-team sources is trusted; approve any that is still pending (logged).
   const { audit } = await import("./db");
