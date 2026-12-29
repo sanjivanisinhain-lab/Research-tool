@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Lightbulb, MessagesSquare, Search, Compass, Paperclip, Send, ShieldCheck, Loader2, Check, Mic, Square, FileText, X } from "lucide-react";
+import { ArrowRight, Lightbulb, MessagesSquare, Search, Compass, Paperclip, Send, Loader2, Check, Mic, Square, FileText, X } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { api } from "@/api";
 import { useAudiences, useParticipantCount, useProfile, useSaveProfile } from "@/api/hooks";
@@ -127,14 +127,12 @@ function AskPage() {
           <div className="flex flex-wrap items-center gap-1">
           <Button variant="ghost" size="icon" title="Add material" aria-label="Add material" onClick={() => fileRef.current?.click()} className="rounded-full text-muted-foreground"><Paperclip /></Button>
           <Button variant="ghost" size="icon" title="Paste CX transcript" aria-label="Paste CX transcript" aria-pressed={showTranscript} onClick={() => setShowTranscript((s) => !s)} className={cn("rounded-full text-muted-foreground", showTranscript && "bg-brand-soft text-brand")}><FileText /></Button>
-          <Button variant="ghost" size="icon" title={dictation.supported ? "Dictate question" : "Voice input unavailable in this browser"} aria-label={dictation.listening ? "Stop dictation" : "Dictate question"} aria-pressed={dictation.listening} onClick={() => dictation.listening ? dictation.stop() : dictation.start(VOICE_LANGUAGE)} className={cn("rounded-full text-muted-foreground", dictation.listening && "bg-risk-soft text-risk")}>{dictation.listening ? <Square /> : <Mic />}</Button>
+          <Button variant="ghost" size="icon" title={dictation.supported ? "Dictate question. Needs microphone permission and may use your browser’s speech service." : "Voice input unavailable in this browser"} aria-label={dictation.listening ? "Stop dictation" : "Dictate question"} aria-pressed={dictation.listening} onClick={() => dictation.listening ? dictation.stop() : dictation.start(VOICE_LANGUAGE)} className={cn("rounded-full text-muted-foreground", dictation.listening && "bg-risk-soft text-risk")}>{dictation.listening ? <Square /> : <Mic />}</Button>
           </div>
           <input ref={fileRef} type="file" multiple hidden onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
           <Button className="rounded-full px-5" disabled={!q.trim() || (!auto && audience.length === 0)} onClick={submit}><Send className="size-4" />Ask research</Button>
         </div>
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">Enter to send, Shift+Enter for a new line. Voice input requires microphone permission and may use your browser’s speech service.</p>
-      <p className="mt-1 flex items-start gap-2 text-xs text-muted-foreground"><ShieldCheck className="mt-0.5 size-3.5 shrink-0" />Attachments are your material, not repository evidence. Local files must be reattached after a reload.</p>
       <div className="mt-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <Eyebrow>Starter prompts for {roleLabel(role)}</Eyebrow>
